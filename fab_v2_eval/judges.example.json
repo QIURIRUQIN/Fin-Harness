@@ -1,0 +1,23 @@
+{
+  "judges": [
+    {
+      "name": "gpt-judge",
+      "model": "gpt-5.4",
+      "base_url": "https://api.openai.com/v1",
+      "api_key_env": "OPENAI_API_KEY"
+    },
+    {
+      "name": "gemini-judge",
+      "model": "gemini-3.1-pro",
+      "base_url": "https://your-openai-compatible-router.example/v1",
+      "api_key_env": "GOOGLE_ROUTER_API_KEY"
+    },
+    {
+      "name": "claude-judge",
+      "model": "claude-sonnet-4.6",
+      "base_url": "https://your-openai-compatible-router.example/v1",
+      "api_key_env": "ANTHROPIC_ROUTER_API_KEY"
+    }
+  ]
+}
+
