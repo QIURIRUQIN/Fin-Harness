@@ -74,5 +74,45 @@ python -m fab_v2_eval \
 更多配置见 [评分说明](fab_v2_eval/README.md) 和
 [rollout 的逐题日期说明](finance_agent/QUERY_DATES.md)。
 
+## 3. 预测题评分：过程 60 分 + 结果 40 分
+
+历史预测题使用独立的 [预测评分脚本](scripts/grade_forecast_extensions.py)，
+输入是 rollout 的 `results.json` 和与之 **逐题匹配的预测 Rubric JSONL**，
+不是上面的 FAB v2 Rubric CSV。它支持 v3/v3.1 评分协议，包括每题
+20 个独立过程项（每项 0 或 3 分）的 atomic20 版本。
+
+Judge 根据截止日期前的证据评估研究过程，并从答案提取预测值；
+脚本不会把事后真实值发给 Judge，而是在本地按 Rubric 计算预测结果分。
+作答时只提供题目 JSONL，不传入评分 Rubric。
+
+先核对两份输入是否匹配（此命令不调用 Judge）：
+
+```sh
+python scripts/grade_forecast_extensions.py \
+  --results /path/to/results.json \
+  --rubric-jsonl /path/to/forecast.evaluation.atomic20.jsonl \
+  --validate-only
+```
+
+在本地 `.env` 或当前 shell 设置 `JUDGE_API_KEY`，然后运行：
+
+```sh
+python scripts/grade_forecast_extensions.py \
+  --results /path/to/results.json \
+  --rubric-jsonl /path/to/forecast.evaluation.atomic20.jsonl \
+  --output-dir eval_results/forecast_atomic20 \
+  --judge-base-url https://api.example.com/v1 \
+  --judge-api-key-env JUDGE_API_KEY \
+  --judge-model YOUR_JUDGE_MODEL \
+  --concurrency 10 \
+  --judge-max-tokens 30000 \
+  --timeout 240 \
+  --retries 2
+```
+
+请替换接口和模型示例值，并指定一个尚不存在的输出目录。
+`per_question.jsonl` 包含过程项分数和判分理由、预测项分数及总分；
+`metrics.json` 包含逐题平均分与评分状态计数。真实预测题库和 Rubric 不随代码发布。
+
 Rollout 代码基于 [Vals AI 的 Finance Agent Benchmark](https://github.com/vals-ai/finance-agent-v2)，
 保留其 [MIT 许可证](LICENSE)。
